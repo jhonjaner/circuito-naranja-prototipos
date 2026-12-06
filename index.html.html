@@ -1,0 +1,2656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Circuito Naranja — Prototipos UI/UX Interactivos (HU01–HU04)</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --primary-hover: #0353e9;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic & Circuito Naranja brand tokens (WCAG AA compliant) */
+      --positive: #198038;
+      --positive-bg: #defbe6;
+      --positive-ink: #0e6027;
+      --warning: #8a5300;
+      --warning-bg: #fff1d6;
+      --warning-border: #d9822b;
+      --error-bg: #fff1f1;
+      --error-ink: #a2191f;
+      --brand-orange: #c2410c;
+      --brand-orange-bg: #ffedd5;
+      --brand-orange-ink: #9a3412;
+      --app-topbar-bg: #161616;
+      --app-topbar-ink: #ffffff;
+      --app-topbar-muted: #c6c6c6;
+      --wireframe-bg: #fafafa;
+      --wireframe-line: #525252;
+      --wireframe-fill: #ebebeb;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Focus ring */
+      --focus: #0f62fe;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --rule-strong: 1px solid var(--outline);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --indicator-error: 3px solid var(--error);
+      --indicator-positive: 3px solid var(--positive);
+      --indicator-warning: 3px solid var(--warning-border);
+
+      /* Type scale (Focused Tool / Dashboard) */
+      --display-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem);
+      --subhead-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus visible */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1360px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .mono-value {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .helper-text {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Masthead */
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+    }
+    .masthead-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .masthead-title strong { font-weight: 600; }
+    .masthead-lede {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+    .masthead-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* Mode segmented switcher */
+    .mode-switch {
+      display: inline-flex;
+      background-color: var(--surface-container);
+      border: var(--rule);
+      padding: var(--space-xs);
+      gap: var(--space-xs);
+    }
+    .mode-btn {
+      min-height: 40px;
+      padding: 0 var(--space-md);
+      border: 0;
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .mode-btn:hover { color: var(--on-surface); background-color: var(--surface-container-high); }
+    .mode-btn.is-selected {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      border: 1px solid transparent;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover { background-color: var(--primary-container); color: var(--on-primary-container); }
+    .btn-danger {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+    .btn-danger:hover { opacity: 0.92; }
+    .btn-success {
+      background-color: var(--positive);
+      color: var(--on-primary);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--primary);
+    }
+    .btn-ghost:hover { background-color: var(--surface-container); }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Screen Tabs (4 Wireframes HU01-HU04) */
+    .screen-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: var(--rule);
+      background-color: var(--surface-container);
+    }
+    .screen-tab {
+      min-height: 64px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: transparent;
+      border: 0;
+      border-right: var(--rule);
+      border-bottom: 2px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .screen-tab:last-child { border-right: 0; }
+    .screen-tab:hover { background-color: var(--surface-container-high); }
+    .screen-tab.is-active {
+      background-color: var(--background);
+      border-bottom: var(--indicator);
+    }
+    .screen-tab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .screen-tab-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      letter-spacing: 0.06em;
+    }
+    .screen-tab-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .screen-tab-role {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Status Pill Tags (--rounded-full pill tags per Carbon) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .tag-blue { background-color: var(--primary-container); color: var(--on-primary-container); }
+    .tag-green { background-color: var(--positive-bg); color: var(--positive-ink); }
+    .tag-amber { background-color: var(--warning-bg); color: var(--warning); }
+    .tag-red { background-color: var(--error-bg); color: var(--error-ink); }
+    .tag-orange { background-color: var(--brand-orange-bg); color: var(--brand-orange-ink); }
+    .tag-gray { background-color: var(--surface-container-high); color: var(--on-surface); }
+
+    /* Main Asymmetric Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 8.5fr) minmax(0, 3.5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Simulated App Frame (The Realistic Mockup Container) */
+    .app-frame {
+      border: 1px solid var(--outline);
+      background-color: var(--background);
+      container-type: inline-size;
+      transition: filter var(--dur-short) var(--ease-out);
+    }
+    .app-browser-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container-high);
+      border-bottom: var(--rule-strong);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .browser-dots {
+      display: inline-flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .browser-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--outline);
+      display: inline-block;
+    }
+    .app-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--app-topbar-bg);
+      color: var(--app-topbar-ink);
+    }
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      background-color: var(--brand-orange);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .app-brand-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      letter-spacing: 0.01em;
+    }
+    .app-brand-sub {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--app-topbar-muted);
+    }
+    .app-user-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--app-topbar-muted);
+    }
+    .app-body {
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Wireframe Blueprint Mode (for Figma / Draw.io visual tracing) */
+    .wireframe-annot {
+      display: none;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      background-color: var(--surface-container-high);
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px dashed var(--wireframe-line);
+      margin-bottom: var(--space-xs);
+      width: fit-content;
+    }
+    .app-frame.is-wireframe {
+      background-color: var(--wireframe-bg);
+      border: 2px solid var(--on-surface);
+    }
+    .app-frame.is-wireframe .wireframe-annot {
+      display: inline-block;
+    }
+    .app-frame.is-wireframe .app-topbar {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      border-bottom: 2px dashed var(--wireframe-line);
+    }
+    .app-frame.is-wireframe .app-brand-sub,
+    .app-frame.is-wireframe .app-user-meta {
+      color: var(--on-surface-variant);
+    }
+    .app-frame.is-wireframe .brand-badge {
+      background-color: var(--on-surface);
+      color: var(--background);
+    }
+    .app-frame.is-wireframe .layer,
+    .app-frame.is-wireframe .kpi-tile,
+    .app-frame.is-wireframe .panel-box {
+      background-color: var(--background);
+      border: 1px dashed var(--wireframe-line);
+    }
+    .app-frame.is-wireframe .btn-primary,
+    .app-frame.is-wireframe .btn-danger,
+    .app-frame.is-wireframe .btn-success {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      border: 2px solid var(--on-surface);
+    }
+    .app-frame.is-wireframe .tag {
+      background-color: var(--wireframe-fill);
+      color: var(--on-surface);
+      border: 1px solid var(--wireframe-line);
+    }
+
+    /* Flat gray layers (Carbon treatment 1) */
+    .layer {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background-color: var(--surface-container-high);
+    }
+    .panel-box {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-focal { border-bottom: var(--indicator); }
+    .kpi-tile.is-danger { border-bottom: var(--indicator-error); }
+    .kpi-tile.is-positive { border-bottom: var(--indicator-positive); }
+    .kpi-tile.is-warning { border-bottom: var(--indicator-warning); }
+    .kpi-number {
+      font-family: var(--font-label);
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+
+    /* Form Controls (Carbon: 40px height, gray 10 fill, bottom underline, label above) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      font-size: 0.875rem;
+      transition: box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .input-ctrl {
+      height: 40px;
+      padding: 0 var(--space-md);
+    }
+    .select-ctrl {
+      height: 40px;
+      padding: 0 var(--space-xl) 0 var(--space-md);
+    }
+    .textarea-ctrl {
+      min-height: 76px;
+      padding: var(--space-sm) var(--space-md);
+      resize: vertical;
+    }
+    .input-ctrl.has-error, .select-ctrl.has-error {
+      border-bottom: 2px solid var(--error);
+    }
+
+    /* Carbon Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--rule);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84375rem;
+    }
+    .data-table thead th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule-strong);
+      white-space: nowrap;
+    }
+    .data-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: middle;
+    }
+    .data-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+    .data-table tbody tr.is-selected {
+      background-color: var(--primary-container);
+    }
+    .data-table tbody tr.is-conflict {
+      background-color: var(--error-bg);
+    }
+    .data-table tbody tr:hover {
+      background-color: var(--surface-container-high);
+    }
+    .data-table .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Notifications / Alerts (Carbon 3px left accent strip) */
+    .alert-strip {
+      background-color: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-left: var(--indicator);
+    }
+    .alert-strip.is-error {
+      background-color: var(--error-bg);
+      border-left: var(--indicator-error);
+    }
+    .alert-strip.is-success {
+      background-color: var(--positive-bg);
+      border-left: var(--indicator-positive);
+    }
+    .alert-strip.is-warning {
+      background-color: var(--warning-bg);
+      border-left: var(--indicator-warning);
+    }
+    .alert-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .alert-desc {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Two-column internal app split */
+    .split-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .split-even {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    @container (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-2, .split-even { grid-template-columns: 1fr; }
+    }
+
+    /* QR Box */
+    .qr-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+    .qr-svg-wrap {
+      width: 112px;
+      height: 112px;
+      padding: var(--space-xs);
+      border: var(--rule-strong);
+      background-color: var(--background);
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Conflict Timeline Matrix (HU02) */
+    .timeline-matrix {
+      display: grid;
+      gap: var(--space-xs);
+      overflow-x: auto;
+    }
+    .tl-row {
+      display: grid;
+      grid-template-columns: 190px repeat(7, minmax(46px, 1fr));
+      gap: var(--space-xs);
+      align-items: stretch;
+    }
+    .tl-head {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs);
+      background-color: var(--surface-container-high);
+      text-align: center;
+    }
+    .tl-asset {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--surface-container);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .tl-cell {
+      padding: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .tl-cell.is-free { background-color: var(--positive-bg); color: var(--positive-ink); }
+    .tl-cell.is-reserved { background-color: var(--primary-container); color: var(--on-primary-container); }
+    .tl-cell.is-conflict { background-color: var(--error); color: var(--on-error); font-weight: 600; }
+    .tl-cell.is-blocked { background-color: var(--warning-bg); color: var(--warning); }
+
+    /* Signature Canvas (HU03) */
+    .sig-pad-wrap {
+      border: 1px dashed var(--outline);
+      background-color: var(--background);
+      position: relative;
+      height: 160px;
+      touch-action: none;
+    }
+    .sig-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+    .sig-baseline {
+      position: absolute;
+      left: var(--space-md);
+      right: var(--space-md);
+      bottom: var(--space-lg);
+      border-bottom: var(--rule);
+      pointer-events: none;
+    }
+    .sig-hint {
+      position: absolute;
+      left: var(--space-md);
+      bottom: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    /* Right Spec Sidebar (SENA HU & Test Case Guide) */
+    .spec-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      border-top: var(--indicator);
+    }
+    .spec-block {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .spec-block:first-child { border-top: 0; padding-top: 0; }
+    .spec-list {
+      margin: 0;
+      padding-left: 1.125rem;
+      font-size: 0.84375rem;
+      color: var(--on-surface);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .spec-kv {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-xs) var(--space-md);
+      font-size: 0.8125rem;
+    }
+    .spec-kv dt {
+      font-family: var(--font-label);
+      color: var(--on-surface-variant);
+      font-size: 0.75rem;
+    }
+    .spec-kv dd { margin: 0; font-weight: 500; }
+
+    /* Footer Sources */
+    .sources-bar {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Inline status toast */
+    .inline-feedback {
+      min-height: 24px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 960px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .screen-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .masthead { grid-template-columns: 1fr; }
+      .masthead-actions { justify-content: flex-start; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .screen-nav { grid-template-columns: 1fr; }
+      .screen-tab { border-right: 0; border-bottom: var(--rule); min-height: 52px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .qr-card { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div>
+        <div class="mono-label">SENA · ADSO FICHA 3607761 · PROYECTO CIRCUITO NARANJA</div>
+        <h1 class="masthead-title">Bocetos UI/UX Interactivos — <strong>Sistema de Gestión y Control de Alquiler de Audio</strong></h1>
+        <p class="masthead-lede">
+          Navega entre las 4 pantallas clave (HU01–HU04), prueba flujos reales con código QR, detección de conflictos de agenda, firma digital en escenario y bloqueo técnico de equipos averiados, o activa el <strong>Modo Wireframe</strong> como plantilla directa para Figma, Draw.io e informe SENA.
+        </p>
+      </div>
+      <div class="masthead-actions">
+        <div class="mode-switch" role="group" aria-label="Modo de visualización del prototipo">
+          <button type="button" class="mode-btn is-selected" id="btn-mode-ui" onclick="setVisualMode('ui')">
+            <i data-lucide="layout-dashboard" width="16" height="16" aria-hidden="true"></i>
+            Vista Realista (UI)
+          </button>
+          <button type="button" class="mode-btn" id="btn-mode-wireframe" onclick="setVisualMode('wireframe')">
+            <i data-lucide="pencil-ruler" width="16" height="16" aria-hidden="true"></i>
+            Modo Wireframe
+          </button>
+        </div>
+        <button type="button" class="btn btn-secondary btn-compact" onclick="exportSpecification()">
+          <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+          Exportar Ficha SENA
+        </button>
+        <button type="button" class="btn btn-ghost btn-compact" id="btn-reset-demo" onclick="resetDemoState(this)">
+          <i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i>
+          Restablecer Demo
+        </button>
+      </div>
+    </header>
+
+    <!-- 4-MODULE NAVIGATION BAR -->
+    <nav class="screen-nav" aria-label="Navegación entre pantallas clave del prototipo">
+      <button type="button" class="screen-tab is-active" id="tab-HU01" onclick="selectScreen('HU01')">
+        <div class="screen-tab-top">
+          <span class="screen-tab-code">HU01 · PANTALLA 1</span>
+          <span class="tag tag-blue" id="badge-HU01">Inventario</span>
+        </div>
+        <span class="screen-tab-title">Escaneo QR e Inventario en Bodega</span>
+        <span class="screen-tab-role">Rol: Bodeguero · RF-16, RF-20, RF-36</span>
+      </button>
+
+      <button type="button" class="screen-tab" id="tab-HU02" onclick="selectScreen('HU02')">
+        <div class="screen-tab-top">
+          <span class="screen-tab-code">HU02 · PANTALLA 2</span>
+          <span class="tag tag-amber" id="badge-HU02">Agenda</span>
+        </div>
+        <span class="screen-tab-title">Reservas y Conflicto de Fechas</span>
+        <span class="screen-tab-role">Rol: Administrador · RF-39, RF-46, RF-49</span>
+      </button>
+
+      <button type="button" class="screen-tab" id="tab-HU03" onclick="selectScreen('HU03')">
+        <div class="screen-tab-top">
+          <span class="screen-tab-code">HU03 · PANTALLA 3</span>
+          <span class="tag tag-green" id="badge-HU03">Despacho</span>
+        </div>
+        <span class="screen-tab-title">Despacho y Hoja de Ruta + Firma</span>
+        <span class="screen-tab-role">Rol: Logística / Cliente · RF-53, RF-56</span>
+      </button>
+
+      <button type="button" class="screen-tab" id="tab-HU04" onclick="selectScreen('HU04')">
+        <div class="screen-tab-top">
+          <span class="screen-tab-code">HU04 · PANTALLA 4</span>
+          <span class="tag tag-red" id="badge-HU04">Bloqueo</span>
+        </div>
+        <span class="screen-tab-title">Taller, Diagnóstico y Bloqueo</span>
+        <span class="screen-tab-role">Rol: Técnico Taller · RF-62, RF-64, RF-66</span>
+      </button>
+    </nav>
+
+    <!-- WORKSPACE: REALISTIC MOCKUP + SENA SPEC SIDEBAR -->
+    <main class="workspace-grid">
+      <!-- LEFT: SIMULATED CIRCUITO NARANJA APP FRAME -->
+      <section class="app-frame" id="app-frame" aria-live="polite">
+        <div class="app-browser-bar">
+          <div class="browser-dots" aria-hidden="true">
+            <span class="browser-dot"></span>
+            <span class="browser-dot"></span>
+            <span class="browser-dot"></span>
+            <span id="browser-url" style="margin-left: var(--space-sm);">app.circuitonaranja.local / bodega / escaneo-qr</span>
+          </div>
+          <span id="viewport-badge">MOCKUP 1280×800 · RESPONSIVO</span>
+        </div>
+
+        <div class="app-topbar">
+          <div class="app-brand">
+            <span class="brand-badge" aria-hidden="true">CN</span>
+            <div>
+              <div class="app-brand-name">Circuito Naranja · SGC-Audio</div>
+              <div class="app-brand-sub" id="app-module-crumb">Módulo 01 / Bodega Central e Inventario Serializado</div>
+            </div>
+          </div>
+          <div class="app-user-meta">
+            <span id="app-active-role">Operador: Bodeguero (Bodega Central)</span>
+            <span class="tag tag-orange" id="app-lock-counter">1 equipo bloqueado</span>
+          </div>
+        </div>
+
+        <!-- SCREEN CONTAINER -->
+        <div class="app-body" id="screen-content"></div>
+      </section>
+
+      <!-- RIGHT: SENA SPECIFICATION & FIGMA/DRAW.IO GUIDE -->
+      <aside class="spec-panel" aria-label="Especificación técnica SENA y guía de diseño UI">
+        <div>
+          <div class="mono-label">GUÍA SENA &amp; TRAZABILIDAD</div>
+          <h2 style="margin: var(--space-xs) 0 0 0; font-size: var(--headline-size); font-weight: 600;" id="spec-title">HU01 — Escaneo QR e Inventario</h2>
+        </div>
+
+        <div class="spec-block">
+          <div class="mono-label">FICHA DE HISTORIA DE USUARIO</div>
+          <dl class="spec-kv" id="spec-meta"></dl>
+        </div>
+
+        <div class="spec-block">
+          <div class="mono-label">CRITERIOS DE ACEPTACIÓN</div>
+          <ul class="spec-list" id="spec-criteria"></ul>
+        </div>
+
+        <div class="spec-block">
+          <div class="mono-label">CASO DE PRUEBA ASOCIADO</div>
+          <div class="panel-box" id="spec-testcase"></div>
+        </div>
+
+        <div class="spec-block">
+          <div class="mono-label">ANATOMÍA PARA FIGMA / DRAW.IO</div>
+          <ul class="spec-list" id="spec-figma"></ul>
+        </div>
+      </aside>
+    </main>
+
+    <!-- FOOTER SOURCES -->
+    <footer class="sources-bar">
+      <div>
+        <strong>Base documental SENA (ADSO Ficha 3607761):</strong> Especificación de Requisitos IEEE 830 (GA1-220501092-AA4-EV01/EV02), Formulación de Casos de Uso v2 (CU04–CU31), Encuesta de Levantamiento Circuito Naranja (15 roles) y Modelado Sistémico TGS.
+      </div>
+      <div class="mono-label" id="persist-status">Estado sincronizado en sesión</div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA MODEL GROUNDED IN CIRCUITO NARANJA SENA SOURCES
+    // =========================================================================
+    const DEFAULT_INVENTORY = [
+      {
+        code: `CN-LAC-K2-004`,
+        serial: `LAC-K2-2024-8841`,
+        name: `Altavoz Line Array L-Acoustics K2`,
+        category: `Parlantes`,
+        location: `Bodega A · Estante E-01 · Rack R-01`,
+        dimensions: `1338 × 354 × 400 mm · 56 kg`,
+        rateDay: 480000,
+        replacementValue: 38500000,
+        status: `Disponible`,
+        note: `Verificación eléctrica OK · Último evento: Festival Cordillera`
+      },
+      {
+        code: `CN-LAC-KS28-009`,
+        serial: `LAC-KS28-23-112`,
+        name: `Subgrave L-Acoustics KS28 (2×18")`,
+        category: `Parlantes`,
+        location: `Taller Técnico · Mesa Diagnóstico 2`,
+        dimensions: `1340 × 520 × 704 mm · 79 kg`,
+        rateDay: 390000,
+        replacementValue: 29000000,
+        status: `Bloqueado`,
+        note: `Falla reportada: Cono con zumbido a >85 dB (Orden OT-104)`
+      },
+      {
+        code: `CN-SND-VI1000-002`,
+        serial: `SND-VI1-90421`,
+        name: `Consola Digital Soundcraft Vi1000`,
+        category: `Consolas`,
+        location: `Bodega A · Estante E-02 · Flight Case FC-03`,
+        dimensions: `860 × 803 × 346 mm · 45 kg`,
+        rateDay: 650000,
+        replacementValue: 54000000,
+        status: `Reservado`,
+        note: `Reservada del 11 al 13 Dic · Productora Sonido Vivo SAS`
+      },
+      {
+        code: `CN-SHU-ULXD-012`,
+        serial: `SHU-ULXD4Q-7719`,
+        name: `Sistema Inalámbrico Shure ULXD4Q (4 Canales)`,
+        category: `Micrófonos`,
+        location: `Bodega B · Estante E-04 · Rack RF-01`,
+        dimensions: `482 × 274 × 44 mm · 3.5 kg`,
+        rateDay: 280000,
+        replacementValue: 18500000,
+        status: `Disponible`,
+        note: `Incluye 4 transmisores de mano Beta 58A y antenas direccionales`
+      },
+      {
+        code: `CN-AMP-LA12X-005`,
+        serial: `LAC-LA12X-4402`,
+        name: `Amplificador Controlador L-Acoustics LA12X`,
+        category: `Amplificadores`,
+        location: `Bodega A · Estante E-01 · Rack AMP-02`,
+        dimensions: `483 × 420 × 88 mm · 14.5 kg`,
+        rateDay: 320000,
+        replacementValue: 31000000,
+        status: `Disponible`,
+        note: `Preset K2/KS28 cargado · Firmware v2.12 verificado`
+      },
+      {
+        code: `CN-XLR-PACK-10M`,
+        serial: `CN-CAB-XLR10-LOTE08`,
+        name: `Manguera / Kit 12 Cables XLR Balanceados 10m`,
+        category: `Cableado`,
+        location: `Bodega C · Gaveta G-11 · Caja Plástica #08`,
+        dimensions: `420 × 310 × 220 mm · 6.2 kg`,
+        rateDay: 65000,
+        replacementValue: 1150000,
+        status: `Stock Mínimo`,
+        note: `Quedan 3 kits completos (Mínimo requerido: 5 kits · RF-34)`
+      }
+    ];
+
+    const DEFAULT_RESERVATIONS = [
+      {
+        id: `RES-2026-084`,
+        client: `Productora Sonido Vivo SAS`,
+        event: `Festival Urbano Zona T`,
+        equipmentCode: `CN-SND-VI1000-002`,
+        equipmentName: `Consola Digital Soundcraft Vi1000`,
+        startDay: 11,
+        endDay: 13,
+        status: `Confirmada`,
+        deposit: 1100000
+      },
+      {
+        id: `RES-2026-085`,
+        client: `Eventos Capital 360`,
+        event: `Convención Empresarial Corferias`,
+        equipmentCode: `CN-LAC-K2-004`,
+        equipmentName: `Altavoz Line Array L-Acoustics K2`,
+        startDay: 14,
+        endDay: 15,
+        status: `Confirmada`,
+        deposit: 960000
+      }
+    ];
+
+    const DEFAULT_DISPATCH_ITEMS = [
+      {
+        code: `CN-LAC-K2-004`,
+        serial: `LAC-K2-2024-8841`,
+        name: `Altavoz Line Array L-Acoustics K2`,
+        qty: `4 uds`,
+        qrVerified: true,
+        physicalState: `Óptimo`
+      },
+      {
+        code: `CN-SHU-ULXD-012`,
+        serial: `SHU-ULXD4Q-7719`,
+        name: `Sistema Inalámbrico Shure ULXD4Q (4 Canales)`,
+        qty: `1 rack`,
+        qrVerified: false,
+        physicalState: `Óptimo`
+      },
+      {
+        code: `CN-AMP-LA12X-005`,
+        serial: `LAC-LA12X-4402`,
+        name: `Amplificador Controlador L-Acoustics LA12X`,
+        qty: `2 uds`,
+        qrVerified: false,
+        physicalState: `Óptimo`
+      },
+      {
+        code: `CN-LAC-KS28-009`,
+        serial: `LAC-KS28-23-112`,
+        name: `Subgrave L-Acoustics KS28 (2×18")`,
+        qty: `2 uds`,
+        qrVerified: false,
+        physicalState: `Bloqueado Taller`
+      }
+    ];
+
+    const DEFAULT_WORKSHOP_TICKETS = [
+      {
+        ticketId: `OT-104`,
+        code: `CN-LAC-KS28-009`,
+        serial: `LAC-KS28-23-112`,
+        equipment: `Subgrave L-Acoustics KS28 (2×18")`,
+        originEvent: `Retorno Check-in · Gira Rock Al Parque`,
+        failureType: `Distorsión mecánica / Cono averiado`,
+        technician: `Jonathan Cifuente Rodríguez`,
+        soundTest: false,
+        electricalTest: true,
+        physicalInspection: false,
+        repairCost: 1450000,
+        blocked: true,
+        notes: `Se detecta zumbido mecánico en transductor inferior al superar 85 dB. Requiere reconado y prueba de barrido antes de habilitar despacho.`
+      },
+      {
+        ticketId: `OT-105`,
+        code: `CN-XLR-PACK-10M`,
+        serial: `CN-CAB-XLR10-LOTE08`,
+        equipment: `Kit 12 Cables XLR Balanceados 10m`,
+        originEvent: `Check-in Nocturno · Teatro Mayor`,
+        failureType: `Faltante en retorno (3 cables XLR) + 1 pin suelto`,
+        technician: `Hector Leonardo Campos Pedraza`,
+        soundTest: true,
+        electricalTest: true,
+        physicalInspection: false,
+        repairCost: 285000,
+        blocked: false,
+        notes: `Emitida novedad de faltante por 3 cables XLR para cobro sobre garantía del cliente (CU27 / RF-63).`
+      }
+    ];
+
+    const SPEC_GUIDE = {
+      HU01: {
+        title: `HU01 — Escaneo QR e Inventario en Bodega`,
+        meta: [
+          [`Código`, `HU01 · Prioridad Alta (8 pts)`],
+          [`Actor`, `Bodeguero / Logística de Almacén`],
+          [`Requisitos`, `RF-16, RF-17, RF-18, RF-20, RF-21, RF-28, RF-31, RF-34, RF-36`],
+          [`RNF Clave`, `RNF-02 (<2s búsqueda), RNF-04 (<1s lectura QR), RNF-17/18`],
+          [`Caso de Uso`, `CU13, CU14, CU16, CU28`]
+        ],
+        criteria: [
+          `Como Bodeguero, quiero escanear el código QR de cada equipo o rack para consultar su número de serie, ubicación exacta y estado en tiempo real (< 1 s).`,
+          `El sistema debe diferenciar por colores: Disponible (verde), Reservado (azul), Stock Mínimo (ámbar) y Bloqueado en Taller (rojo).`,
+          `Permitir filtrar el catálogo por categoría (Parlantes, Consolas, Micrófonos, Amplificadores, Cableado) y registrar nuevos activos con código QR único.`
+        ],
+        testCaseId: `CP-01`,
+        testCaseTitle: `Lectura QR y actualización de ubicación/estado`,
+        testPre: `Equipo registrado en catálogo con código QR generado (RF-20).`,
+        testSteps: `Seleccionar o simular escaneo QR de un equipo, filtrar inventario y verificar su hoja de vida técnica.`,
+        testExpected: `La ficha derecha muestra el SVG QR único, serial, dimensiones/peso y estado actualizado en menos de 1 segundo.`,
+        figma: [
+          `Grid principal 12 col: Barra KPI (4 tiles iguales 3+3+3+3) + Tabla inventario (7 col) + Inspector QR lateral (5 col).`,
+          `Tokens: Fondo #FFFFFF, capas #F4F4F4, acento activo #0F62FE, semánticos #198038 / #8A5300 / #DA1E28.`,
+          `Componentes: Barra de búsqueda con selectores 40px, tabla cebra, tarjeta QR 112×112px, botón primario de escaneo.`
+        ]
+      },
+      HU02: {
+        title: `HU02 — Reservas y Alerta de Conflicto de Fechas`,
+        meta: [
+          [`Código`, `HU02 · Prioridad Crítica (13 pts)`],
+          [`Actor`, `Administrador / Gestión Comercial`],
+          [`Requisitos`, `RF-39, RF-40, RF-42, RF-45, RF-46, RF-48, RF-49, RF-50`],
+          [`RNF Clave`, `RNF-21 (Prevención duplicados), RNF-01 (50 concurrentes)`],
+          [`Caso de Uso`, `CU06, CU09, CU12`]
+        ],
+        criteria: [
+          `Como Administrador, quiero ingresar fechas y equipos de una solicitud para validar disponibilidad real sin cruces de agenda (RF-46).`,
+          `Si existe choque de fechas con otra reserva confirmada, el sistema bloquea el guardado, muestra una alerta roja con el evento en conflicto y sugiere equipos equivalentes (RF-49).`,
+          `Calcular automáticamente subtotal de alquiler, servicios adicionales (transporte/técnico), IVA (19%) y anticipo requerido.`
+        ],
+        testCaseId: `CP-02`,
+        testCaseTitle: `Bloqueo de doble reserva y sugerencia alternativa`,
+        testPre: `Consola Soundcraft Vi1000 reservada del 11 al 13 de diciembre.`,
+        testSteps: `Intentar reservar la misma consola en fechas solapadas (ej. 12–14 Dic) o cargar el escenario de conflicto.`,
+        testExpected: `Se dispara la franja de error rojo (RF-46), se resalta la celda en la matriz de días y se habilita cambio rápido a equipo libre.`,
+        figma: [
+          `Grid 2 zonas: Formulario de Solicitud + Cotizador (5 col) y Matriz Calendario 7 días + Alerta de Conflicto (7 col).`,
+          `Componente clave: Strip de alerta 3px izquierda en rojo #DA1E28 con botón de acción correctiva directa.`,
+          `Matriz de ocupación con celdas semánticas: Libre, Reservado, Conflicto, Bloqueado.`
+        ]
+      },
+      HU03: {
+        title: `HU03 — Despacho, Hoja de Ruta y Firma Digital`,
+        meta: [
+          [`Código`, `HU03 · Prioridad Alta (8 pts)`],
+          [`Actor`, `Bodeguero y Cliente / Responsable Logístico`],
+          [`Requisitos`, `RF-51, RF-52, RF-53, RF-54, RF-55, RF-56, RF-57, RF-58, RF-59`],
+          [`RNF Clave`, `RNF-08 (Cifrado datos), RNF-17 (Cámara móvil en sitio)`],
+          [`Caso de Uso`, `CU07, CU11`]
+        ],
+        criteria: [
+          `Como Bodeguero y Responsable Logístico, quiero verificar cada equipo del kit con escáner QR al despachar y capturar la firma digital en el acta de entrega (RF-54, RF-56).`,
+          `Impedir la inclusión o despacho de cualquier equipo marcado como Bloqueado en Taller (regla P13).`,
+          `Al completar la verificación QR y la firma digital, cambiar el estado de la orden a Despachado / Alquilado (RF-57).`
+        ],
+        testCaseId: `CP-03`,
+        testCaseTitle: `Verificación QR de salida y firma digital en canvas`,
+        testPre: `Orden de salida generada con vehículo, técnico y garantía asignados.`,
+        testSteps: `Validar con QR los ítems operativos del checklist, trazar firma en el recuadro táctil/mouse y confirmar despacho.`,
+        testExpected: `El acta queda firmada con marca temporal y los ítems verificados pasan a estado Alquilado; los bloqueados permanecen retenidos.`,
+        figma: [
+          `Encabezado de Hoja de Ruta (4 campos metadata) + Checklist serializado de salida (7 col) + Panel de Firma Digital (5 col).`,
+          `Canvas interactivo de 160px de alto con línea base, botón limpiar y validación de cédula del firmante.`,
+          `Botón primario de confirmación condicionado a firma válida y verificación QR.`
+        ]
+      },
+      HU04: {
+        title: `HU04 — Taller, Diagnóstico y Bloqueo Técnico`,
+        meta: [
+          [`Código`, `HU04 · Prioridad Crítica (13 pts)`],
+          [`Actor`, `Técnico de Taller / Mantenimiento`],
+          [`Requisitos`, `RF-61, RF-62, RF-63, RF-64, RF-65, RF-66`],
+          [`RNF Clave`, `RNF-20 (Logs diagnóstico), Encuesta P13 (Bloqueo obligatorio)`],
+          [`Caso de Uso`, `CU17, CU18, CU27`]
+        ],
+        criteria: [
+          `Como Técnico de Taller, quiero registrar formalmente las fallas detectadas al retorno (sustituyendo la cinta adhesiva informal) y bloquear el despacho del equipo automáticamente.`,
+          `Ningún equipo con falla sin resolver o pruebas eléctricas/sonoras incompletas puede ser reservado o despachado.`,
+          `Solo al marcar las 3 pruebas aprobadas y otorgar el visto bueno técnico formal, el equipo retorna a estado Disponible en bodega (RF-64).`
+        ],
+        testCaseId: `CP-04`,
+        testCaseTitle: `Bloqueo automático por falla y liberación con visto bueno`,
+        testPre: `Equipo ingresado desde evento con reporte de avería o retorno con faltantes.`,
+        testSteps: `Seleccionar orden OT-104, revisar estado bloqueado o completar las 3 pruebas técnicas y pulsar Aprobar Visto Bueno.`,
+        testExpected: `Mientras esté bloqueado se refleja en HU01 y HU03; al aprobar el visto bueno técnico, el activo queda Disponible.`,
+        figma: [
+          `Banner superior de regla de negocio P13 + Cola de Órdenes de Trabajo (5 col) + Formulario de Diagnóstico Técnico (7 col).`,
+          `3 checkboxes obligatorios de inspección (Sonido, Eléctrica, Física) + switch/botón de Bloqueo vs Liberación.`,
+          `Tarjetas de cálculo de costo de reparación y penalización por faltantes (CU27).`
+        ]
+      }
+    };
+
+    // =========================================================================
+    // APPLICATION STATE (PERSISTED VIA notebookAppApi)
+    // =========================================================================
+    let appState = {
+      activeScreen: `HU01`,
+      visualMode: `ui`,
+      inventory: JSON.parse(JSON.stringify(DEFAULT_INVENTORY)),
+      selectedQrCode: `CN-LAC-K2-004`,
+      invCategoryFilter: `Todas`,
+      invStatusFilter: `Todos`,
+      invSearch: ``,
+      reservations: JSON.parse(JSON.stringify(DEFAULT_RESERVATIONS)),
+      resForm: {
+        client: `Producciones Andes Live`,
+        event: `Concierto Lanzamiento Movistar`,
+        equipmentCode: `CN-SND-VI1000-002`,
+        startDay: 12,
+        endDay: 14,
+        includeTech: true,
+        includeTransport: true
+      },
+      dispatchItems: JSON.parse(JSON.stringify(DEFAULT_DISPATCH_ITEMS)),
+      dispatchMeta: {
+        orderId: `ORD-SAL-2026-319`,
+        event: `Festival Urbano Zona T`,
+        venue: `Parque El Virrey · Tarima Principal`,
+        mountTime: `2026-12-11 08:00`,
+        dismountTime: `2026-12-13 23:30`,
+        vehicle: `Furgón NPR Placa WXY-412`,
+        technician: `Jonathan Cifuente Rodríguez`,
+        signerName: `Laura Sofía Castro (Resp. Logístico)`,
+        signerId: `1019.452.880`,
+        deposit: 2500000,
+        dispatched: false
+      },
+      signatureStrokes: [],
+      workshopTickets: JSON.parse(JSON.stringify(DEFAULT_WORKSHOP_TICKETS)),
+      selectedTicketId: `OT-104`,
+      verifiedTests: {
+        HU01: false,
+        HU02: false,
+        HU03: false,
+        HU04: false
+      }
+    };
+
+    let inlineMessage = ``;
+    let inlineMessageType = `info`;
+    let isDrawing = false;
+    let currentStroke = [];
+
+    // =========================================================================
+    // STATE PERSISTENCE HELPERS (notebookAppApi)
+    // =========================================================================
+    async function saveAppState() {
+      const statusEl = document.getElementById(`persist-status`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+          if (statusEl) statusEl.textContent = `Cambios guardados en la sesión`;
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `Sesión local activa`;
+        }
+      }
+    }
+
+    async function loadAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object` && saved.activeScreen) {
+            appState = Object.assign({}, appState, saved);
+          }
+        } catch (err) {
+          // Fallback to default state cleanly
+        }
+      }
+    }
+
+    // =========================================================================
+    // UTILITY FUNCTIONS
+    // =========================================================================
+    function formatCOP(amount) {
+      return `$` + Number(amount || 0).toLocaleString(`es-CO`) + ` COP`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function statusTagHtml(status) {
+      if (status === `Disponible` || status === `Óptimo` || status === `Confirmada`) {
+        return `<span class="tag tag-green">${escapeHtml(status)}</span>`;
+      }
+      if (status === `Reservado` || status === `Alquilado`) {
+        return `<span class="tag tag-blue">${escapeHtml(status)}</span>`;
+      }
+      if (status === `Stock Mínimo` || status === `Pendiente`) {
+        return `<span class="tag tag-amber">${escapeHtml(status)}</span>`;
+      }
+      return `<span class="tag tag-red">${escapeHtml(status)}</span>`;
+    }
+
+    // Deterministic 21x21 QR SVG generator using currentColor
+    function generateQrSvg(codeText) {
+      const size = 21;
+      let seed = 2166136261;
+      for (let i = 0; i < codeText.length; i++) {
+        seed ^= codeText.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+      }
+
+      function isFinder(r, c, fr, fc) {
+        const dr = r - fr;
+        const dc = c - fc;
+        if (dr < 0 || dr > 6 || dc < 0 || dc > 6) return null;
+        if (dr === 0 || dr === 6 || dc === 0 || dc === 6) return true;
+        if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) return true;
+        return false;
+      }
+
+      let rects = ``;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let filled = false;
+          const f1 = isFinder(r, c, 0, 0);
+          const f2 = isFinder(r, c, 0, size - 7);
+          const f3 = isFinder(r, c, size - 7, 0);
+          if (f1 !== null) filled = f1;
+          else if (f2 !== null) filled = f2;
+          else if (f3 !== null) filled = f3;
+          else if ((r === 7 && c < 8) || (c === 7 && r < 8) || (r === 7 && c > size - 9) || (c === size - 8 && r < 8) || (r === size - 8 && c < 8) || (c === 7 && r > size - 9)) {
+            filled = false;
+          } else if (r === 6 || c === 6) {
+            filled = (r + c) % 2 === 0;
+          } else {
+            seed ^= (r * 31 + c * 17);
+            seed = Math.imul(seed, 16777619);
+            filled = ((seed >>> 24) & 1) === 1;
+          }
+          if (filled) {
+            rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="currentColor" />`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${size} ${size}" width="96" height="96" role="img" aria-label="Código QR ${escapeHtml(codeText)}">${rects}</svg>`;
+    }
+
+    function countBlockedAssets() {
+      return appState.inventory.filter(function(item) { return item.status === `Bloqueado`; }).length;
+    }
+
+    function syncWorkshopLocksToInventoryAndDispatch() {
+      appState.workshopTickets.forEach(function(tk) {
+        const inv = appState.inventory.find(function(i) { return i.code === tk.code; });
+        if (inv) {
+          if (tk.blocked) {
+            inv.status = `Bloqueado`;
+            inv.location = `Taller Técnico · Orden ${tk.ticketId}`;
+          } else if (inv.status === `Bloqueado`) {
+            inv.status = `Disponible`;
+            inv.location = `Bodega A · Estante E-01 (Liberado)`;
+          }
+        }
+        const disp = appState.dispatchItems.find(function(d) { return d.code === tk.code; });
+        if (disp) {
+          if (tk.blocked) {
+            disp.physicalState = `Bloqueado Taller`;
+            disp.qrVerified = false;
+          } else if (disp.physicalState === `Bloqueado Taller`) {
+            disp.physicalState = `Óptimo`;
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // NAVIGATION & GLOBAL ACTIONS
+    // =========================================================================
+    function selectScreen(screenId) {
+      appState.activeScreen = screenId;
+      inlineMessage = ``;
+      renderAll();
+      saveAppState();
+    }
+
+    function setVisualMode(mode) {
+      appState.visualMode = mode;
+      renderAll();
+      saveAppState();
+    }
+
+    function resetDemoState(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio`;
+        setTimeout(function() {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> Restablecer Demo`;
+            if (window.lucide) window.lucide.createIcons();
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> Restablecer Demo`;
+      appState.inventory = JSON.parse(JSON.stringify(DEFAULT_INVENTORY));
+      appState.selectedQrCode = `CN-LAC-K2-004`;
+      appState.invCategoryFilter = `Todas`;
+      appState.invStatusFilter = `Todos`;
+      appState.invSearch = ``;
+      appState.reservations = JSON.parse(JSON.stringify(DEFAULT_RESERVATIONS));
+      appState.resForm = {
+        client: `Producciones Andes Live`,
+        event: `Concierto Lanzamiento Movistar`,
+        equipmentCode: `CN-SND-VI1000-002`,
+        startDay: 12,
+        endDay: 14,
+        includeTech: true,
+        includeTransport: true
+      };
+      appState.dispatchItems = JSON.parse(JSON.stringify(DEFAULT_DISPATCH_ITEMS));
+      appState.dispatchMeta.dispatched = false;
+      appState.signatureStrokes = [];
+      appState.workshopTickets = JSON.parse(JSON.stringify(DEFAULT_WORKSHOP_TICKETS));
+      appState.selectedTicketId = `OT-104`;
+      appState.verifiedTests = { HU01: false, HU02: false, HU03: false, HU04: false };
+      inlineMessage = `Datos de demostración restablecidos al estado inicial.`;
+      inlineMessageType = `info`;
+      renderAll();
+      saveAppState();
+    }
+
+    function exportSpecification() {
+      const lines = [
+        `CIRCUITO NARANJA — ESPECIFICACION UI/UX Y CASOS DE PRUEBA (SENA ADSO FICHA 3607761)`,
+        `===================================================================================`,
+        `Fecha de exportacion: ${new Date().toLocaleDateString('es-CO')}`,
+        `Inventario activo: ${appState.inventory.length} referencias | Bloqueados en taller: ${countBlockedAssets()}`,
+        ``
+      ];
+      [`HU01`, `HU02`, `HU03`, `HU04`].forEach(function(key) {
+        const g = SPEC_GUIDE[key];
+        lines.push(`--- ${g.title} ---`);
+        g.meta.forEach(function(pair) { lines.push(`${pair[0]}: ${pair[1]}`); });
+        lines.push(`Criterios de aceptacion:`);
+        g.criteria.forEach(function(c, idx) { lines.push(`  ${idx + 1}. ${c}`); });
+        lines.push(`Caso de Prueba ${g.testCaseId}: ${g.testCaseTitle}`);
+        lines.push(`  Precondicion: ${g.testPre}`);
+        lines.push(`  Pasos: ${g.testSteps}`);
+        lines.push(`  Resultado Esperado: ${g.testExpected}`);
+        lines.push(`  Estado en sesion: ${appState.verifiedTests[key] ? 'APROBADO' : 'PENDIENTE DE PRUEBA'}`);
+        lines.push(``);
+      });
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `Circuito_Naranja_Especificacion_HU_CasosPrueba.txt`
+        });
+      }
+      inlineMessage = `Ficha técnica y casos de prueba exportados (.txt).`;
+      inlineMessageType = `success`;
+      renderAll();
+    }
+
+    // =========================================================================
+    // SCREEN 1 HANDLERS: HU01 QR & INVENTORY
+    // =========================================================================
+    function updateInvFilter(field, val) {
+      appState[field] = val;
+      renderScreenContent();
+      saveAppState();
+    }
+
+    function selectQrItem(code) {
+      appState.selectedQrCode = code;
+      appState.verifiedTests.HU01 = true;
+      inlineMessage = `Lectura QR completada en 0.38 s — Ficha cargada para ${code}.`;
+      inlineMessageType = `success`;
+      renderAll();
+      saveAppState();
+    }
+
+    function simulateNextQrScan() {
+      const idx = appState.inventory.findIndex(function(i) { return i.code === appState.selectedQrCode; });
+      const next = appState.inventory[(idx + 1) % appState.inventory.length];
+      if (next) selectQrItem(next.code);
+    }
+
+    function addQuickAsset(event) {
+      if (event) event.preventDefault();
+      const nameEl = document.getElementById(`new-asset-name`);
+      const catEl = document.getElementById(`new-asset-cat`);
+      const serialEl = document.getElementById(`new-asset-serial`);
+      const locEl = document.getElementById(`new-asset-loc`);
+      if (!nameEl || !catEl || !serialEl || !locEl) return;
+
+      const nameVal = nameEl.value.trim();
+      const serialVal = serialEl.value.trim();
+      const locVal = locEl.value.trim();
+      if (nameVal.length < 3 || serialVal.length < 3) {
+        inlineMessage = `Ingresa nombre de equipo y número de serie válidos (mínimo 3 caracteres) para generar el QR.`;
+        inlineMessageType = `error`;
+        renderScreenContent();
+        return;
+      }
+      const newCode = `CN-NEW-${String(appState.inventory.length + 1).padStart(3, `0`)}`;
+      appState.inventory.unshift({
+        code: newCode,
+        serial: serialVal.toUpperCase(),
+        name: nameVal,
+        category: catEl.value,
+        location: locVal || `Bodega A · Zona Recepción`,
+        dimensions: `Estándar de fábrica · Peso verificado`,
+        rateDay: 220000,
+        replacementValue: 8500000,
+        status: `Disponible`,
+        note: `Alta reciente en inventario con etiqueta QR generada automáticamente (RF-20).`
+      });
+      appState.selectedQrCode = newCode;
+      appState.verifiedTests.HU01 = true;
+      inlineMessage = `Equipo registrado (${newCode}) y código QR generado en catálogo.`;
+      inlineMessageType = `success`;
+      renderAll();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // SCREEN 2 HANDLERS: HU02 RESERVATIONS & DATE CONFLICT
+    // =========================================================================
+    function updateResForm(field, val) {
+      if (field === `startDay` || field === `endDay`) {
+        appState.resForm[field] = Number(val);
+        if (appState.resForm.endDay < appState.resForm.startDay) {
+          appState.resForm.endDay = appState.resForm.startDay;
+        }
+      } else {
+        appState.resForm[field] = val;
+      }
+      renderScreenContent();
+      saveAppState();
+    }
+
+    function loadReservationPreset(preset) {
+      if (preset === `conflict`) {
+        appState.resForm.equipmentCode = `CN-SND-VI1000-002`;
+        appState.resForm.startDay = 12;
+        appState.resForm.endDay = 14;
+        appState.verifiedTests.HU02 = true;
+        inlineMessage = `Escenario cargado: Sobreposición detectada con RES-2026-084 (RF-46).`;
+        inlineMessageType = `error`;
+      } else {
+        appState.resForm.equipmentCode = `CN-SHU-ULXD-012`;
+        appState.resForm.startDay = 12;
+        appState.resForm.endDay = 14;
+        appState.verifiedTests.HU02 = true;
+        inlineMessage = `Equipo alternativo libre asignado sin cruces en el calendario (RF-49).`;
+        inlineMessageType = `success`;
+      }
+      renderAll();
+      saveAppState();
+    }
+
+    function findReservationConflict(equipmentCode, startDay, endDay) {
+      return appState.reservations.find(function(r) {
+        return r.equipmentCode === equipmentCode && !(endDay < r.startDay || startDay > r.endDay);
+      }) || null;
+    }
+
+    function confirmNewReservation() {
+      const f = appState.resForm;
+      const asset = appState.inventory.find(function(i) { return i.code === f.equipmentCode; });
+      if (!asset) return;
+      if (asset.status === `Bloqueado`) {
+        appState.verifiedTests.HU02 = true;
+        inlineMessage = `Acción bloqueada: ${asset.name} tiene una orden abierta en Taller (Regla P13).`;
+        inlineMessageType = `error`;
+        renderAll();
+        return;
+      }
+      const conflict = findReservationConflict(f.equipmentCode, f.startDay, f.endDay);
+      if (conflict) {
+        appState.verifiedTests.HU02 = true;
+        inlineMessage = `Doble reserva impedida (RF-46): ${asset.name} ya está comprometida del ${conflict.startDay} al ${conflict.endDay} Dic para ${conflict.client}.`;
+        inlineMessageType = `error`;
+        renderAll();
+        return;
+      }
+      const days = Math.max(1, f.endDay - f.startDay + 1);
+      const base = asset.rateDay * days;
+      const extras = (f.includeTech ? 350000 : 0) + (f.includeTransport ? 280000 : 0);
+      const total = Math.round((base + extras) * 1.19);
+      const newId = `RES-2026-0${86 + appState.reservations.length}`;
+      appState.reservations.push({
+        id: newId,
+        client: f.client || `Cliente Corporativo`,
+        event: f.event || `Evento en Vivo`,
+        equipmentCode: asset.code,
+        equipmentName: asset.name,
+        startDay: f.startDay,
+        endDay: f.endDay,
+        status: `Confirmada`,
+        deposit: Math.round(total * 0.5)
+      });
+      appState.verifiedTests.HU02 = true;
+      inlineMessage = `Reserva ${newId} confirmada exitosamente sin conflictos de fechas.`;
+      inlineMessageType = `success`;
+      renderAll();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // SCREEN 3 HANDLERS: HU03 DISPATCH & DIGITAL SIGNATURE
+    // =========================================================================
+    function toggleDispatchQr(code) {
+      const item = appState.dispatchItems.find(function(d) { return d.code === code; });
+      if (!item) return;
+      if (item.physicalState === `Bloqueado Taller`) {
+        inlineMessage = `Imposible verificar salida: ${item.name} está bloqueado en Taller hasta visto bueno técnico.`;
+        inlineMessageType = `error`;
+        renderScreenContent();
+        return;
+      }
+      item.qrVerified = !item.qrVerified;
+      inlineMessage = item.qrVerified
+        ? `Escaneo de salida OK para ${item.code} (${item.serial}).`
+        : `Verificación QR removida para ${item.code}.`;
+      inlineMessageType = item.qrVerified ? `success` : `info`;
+      renderScreenContent();
+      saveAppState();
+    }
+
+    function updateDispatchPhysicalState(code, stateVal) {
+      const item = appState.dispatchItems.find(function(d) { return d.code === code; });
+      if (!item || item.physicalState === `Bloqueado Taller`) return;
+      item.physicalState = stateVal;
+      saveAppState();
+    }
+
+    function updateDispatchMeta(field, val) {
+      appState.dispatchMeta[field] = val;
+      saveAppState();
+    }
+
+    function clearSignature() {
+      appState.signatureStrokes = [];
+      appState.dispatchMeta.dispatched = false;
+      redrawSignatureCanvas();
+      inlineMessage = `Recuadro de firma limpiado.`;
+      inlineMessageType = `info`;
+      renderScreenContent();
+      saveAppState();
+    }
+
+    function drawSampleSignature() {
+      appState.signatureStrokes = [
+        [[28, 108], [44, 62], [58, 102], [72, 78], [92, 95], [118, 70], [134, 98], [160, 88]],
+        [[184, 96], [206, 68], [222, 92], [248, 86], [285, 84], [320, 88]]
+      ];
+      redrawSignatureCanvas();
+      inlineMessage = `Firma digital de muestra trazada en el acta.`;
+      inlineMessageType = `info`;
+      renderScreenContent();
+      saveAppState();
+    }
+
+    function confirmDispatchOrder() {
+      const activeItems = appState.dispatchItems.filter(function(d) { return d.physicalState !== `Bloqueado Taller`; });
+      const allVerified = activeItems.every(function(d) { return d.qrVerified; });
+      if (!allVerified) {
+        inlineMessage = `Faltan equipos operativos por verificar con escáner QR antes de autorizar la salida (RF-54).`;
+        inlineMessageType = `error`;
+        renderScreenContent();
+        return;
+      }
+      if (appState.signatureStrokes.length === 0) {
+        inlineMessage = `Se requiere la firma digital del Responsable Logístico / Cliente en el recuadro (RF-56).`;
+        inlineMessageType = `error`;
+        renderScreenContent();
+        return;
+      }
+      appState.dispatchMeta.dispatched = true;
+      activeItems.forEach(function(d) {
+        const inv = appState.inventory.find(function(i) { return i.code === d.code; });
+        if (inv && inv.status !== `Bloqueado`) inv.status = `Alquilado`;
+      });
+      appState.verifiedTests.HU03 = true;
+      inlineMessage = `Orden ${appState.dispatchMeta.orderId} despachada. Estados actualizados a Alquilado (RF-57).`;
+      inlineMessageType = `success`;
+      renderAll();
+      saveAppState();
+    }
+
+    function setupSignatureCanvas() {
+      const canvas = document.getElementById(`sig-canvas`);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(280, Math.floor(rect.width));
+      canvas.height = 160;
+      redrawSignatureCanvas();
+
+      function getCoords(evt) {
+        const box = canvas.getBoundingClientRect();
+        return [
+          Math.round((evt.clientX - box.left) * (canvas.width / box.width)),
+          Math.round((evt.clientY - box.top) * (canvas.height / box.height))
+        ];
+      }
+
+      canvas.onpointerdown = function(evt) {
+        isDrawing = true;
+        currentStroke = [getCoords(evt)];
+        canvas.setPointerCapture(evt.pointerId);
+      };
+      canvas.onpointermove = function(evt) {
+        if (!isDrawing) return;
+        currentStroke.push(getCoords(evt));
+        redrawSignatureCanvas(currentStroke);
+      };
+      canvas.onpointerup = function() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        if (currentStroke.length > 1) {
+          appState.signatureStrokes.push(currentStroke);
+          saveAppState();
+        }
+        currentStroke = [];
+        redrawSignatureCanvas();
+      };
+    }
+
+    function redrawSignatureCanvas(liveStroke) {
+      const canvas = document.getElementById(`sig-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const inkColor = getComputedStyle(document.documentElement).getPropertyValue(`--on-surface`).trim() || `#161616`;
+      ctx.strokeStyle = inkColor;
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = `round`;
+      ctx.lineJoin = `round`;
+
+      const strokes = liveStroke ? appState.signatureStrokes.concat([liveStroke]) : appState.signatureStrokes;
+      strokes.forEach(function(stroke) {
+        if (stroke.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0][0], stroke[0][1]);
+        for (let i = 1; i < stroke.length; i++) {
+          ctx.lineTo(stroke[i][0], stroke[i][1]);
+        }
+        ctx.stroke();
+      });
+    }
+
+    // =========================================================================
+    // SCREEN 4 HANDLERS: HU04 WORKSHOP & TECHNICAL BLOCKING
+    // =========================================================================
+    function selectWorkshopTicket(ticketId) {
+      appState.selectedTicketId = ticketId;
+      inlineMessage = ``;
+      renderScreenContent();
+      saveAppState();
+    }
+
+    function toggleWorkshopCheck(field) {
+      const tk = appState.workshopTickets.find(function(t) { return t.ticketId === appState.selectedTicketId; });
+      if (!tk) return;
+      tk[field] = !tk[field];
+      renderScreenContent();
+      saveAppState();
+    }
+
+    function updateWorkshopField(field, val) {
+      const tk = appState.workshopTickets.find(function(t) { return t.ticketId === appState.selectedTicketId; });
+      if (!tk) return;
+      tk[field] = field === `repairCost` ? Number(val || 0) : val;
+      if (field === `repairCost`) {
+        const costEl = document.getElementById(`wk-cost-display`);
+        if (costEl) costEl.textContent = formatCOP(tk.repairCost);
+      }
+      saveAppState();
+    }
+
+    function setTicketBlockState(shouldBlock) {
+      const tk = appState.workshopTickets.find(function(t) { return t.ticketId === appState.selectedTicketId; });
+      if (!tk) return;
+      if (!shouldBlock && (!tk.soundTest || !tk.electricalTest || !tk.physicalInspection)) {
+        inlineMessage = `No se puede liberar el equipo: debes aprobar primero las 3 pruebas obligatorias (Sonido, Eléctrica e Inspección Física).`;
+        inlineMessageType = `error`;
+        renderScreenContent();
+        return;
+      }
+      tk.blocked = shouldBlock;
+      syncWorkshopLocksToInventoryAndDispatch();
+      appState.verifiedTests.HU04 = true;
+      inlineMessage = shouldBlock
+        ? `Equipo ${tk.code} BLOQUEADO para reservas y despachos hasta visto bueno técnico (Regla P13).`
+        : `Visto bueno técnico aprobado: ${tk.code} liberado a estado Disponible en bodega (RF-64).`;
+      inlineMessageType = shouldBlock ? `error` : `success`;
+      renderAll();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // SCREEN RENDERERS
+    // =========================================================================
+    function renderHU01() {
+      const total = appState.inventory.length;
+      const avail = appState.inventory.filter(function(i) { return i.status === `Disponible`; }).length;
+      const reserved = appState.inventory.filter(function(i) { return i.status === `Reservado` || i.status === `Alquilado`; }).length;
+      const alerts = appState.inventory.filter(function(i) { return i.status === `Bloqueado` || i.status === `Stock Mínimo`; }).length;
+
+      const filtered = appState.inventory.filter(function(item) {
+        const matchCat = appState.invCategoryFilter === `Todas` || item.category === appState.invCategoryFilter;
+        const matchStat = appState.invStatusFilter === `Todos` || item.status === appState.invStatusFilter;
+        const q = appState.invSearch.trim().toLowerCase();
+        const matchSearch = !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q) || item.serial.toLowerCase().includes(q);
+        return matchCat && matchStat && matchSearch;
+      });
+
+      const selectedItem = appState.inventory.find(function(i) { return i.code === appState.selectedQrCode; }) || appState.inventory[0];
+
+      const rowsHtml = filtered.length ? filtered.map(function(item) {
+        const isSel = selectedItem && item.code === selectedItem.code;
+        return `
+          <tr class="${isSel ? `is-selected` : ``}">
+            <td class="mono-value"><strong>${escapeHtml(item.code)}</strong><br><span class="helper-text">${escapeHtml(item.serial)}</span></td>
+            <td><strong>${escapeHtml(item.name)}</strong><br><span class="helper-text">${escapeHtml(item.location)}</span></td>
+            <td>${escapeHtml(item.category)}</td>
+            <td>${statusTagHtml(item.status)}</td>
+            <td style="text-align:right;">
+              <button type="button" class="btn btn-secondary btn-compact" onclick="selectQrItem('${escapeHtml(item.code)}')">
+                <i data-lucide="qr-code" width="15" height="15" aria-hidden="true"></i>
+                Escanear
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join(``) : `<tr><td colspan="5" style="text-align:center; padding:var(--space-lg);">No se encontraron equipos con los filtros seleccionados. Limpia la búsqueda para ver todo el catálogo.</td></tr>`;
+
+      return `
+        <div>
+          <span class="wireframe-annot">[GRID-KPI-4COL] Resumen en Tiempo Real (RF-28 / RF-29)</span>
+          <div class="kpi-grid">
+            <div class="kpi-tile is-focal">
+              <span class="mono-label">Total Referencias</span>
+              <span class="kpi-number">${total}</span>
+              <span class="helper-text">Activos serializados</span>
+            </div>
+            <div class="kpi-tile is-positive">
+              <span class="mono-label">Disponibles Bodega</span>
+              <span class="kpi-number">${avail}</span>
+              <span class="helper-text">Listos para reserva</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="mono-label">Reservados / Alquilados</span>
+              <span class="kpi-number">${reserved}</span>
+              <span class="helper-text">Comprometidos en eventos</span>
+            </div>
+            <div class="kpi-tile is-danger">
+              <span class="mono-label">Alertas / Bloqueados</span>
+              <span class="kpi-number">${alerts}</span>
+              <span class="helper-text">Taller o stock mínimo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer">
+          <span class="wireframe-annot">[BAR-FILTER-01] Buscador &amp; Filtros Rápidos (&lt; 2s · RNF-02)</span>
+          <div class="form-grid">
+            <div class="field">
+              <label for="inv-search">Buscar por código, serial o equipo</label>
+              <input id="inv-search" class="input-ctrl" type="text" value="${escapeHtml(appState.invSearch)}" placeholder="Ej. K2, Soundcraft, ULXD…" oninput="updateInvFilter('invSearch', this.value)">
+            </div>
+            <div class="field">
+              <label for="inv-cat">Categoría (RF-17)</label>
+              <select id="inv-cat" class="select-ctrl" onchange="updateInvFilter('invCategoryFilter', this.value)">
+                ${[`Todas`, `Parlantes`, `Consolas`, `Micrófonos`, `Amplificadores`, `Cableado`].map(function(c) {
+                  return `<option value="${c}" ${appState.invCategoryFilter === c ? `selected` : ``}>${c}</option>`;
+                }).join(``)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="inv-stat">Estado operativo (RF-21)</label>
+              <select id="inv-stat" class="select-ctrl" onchange="updateInvFilter('invStatusFilter', this.value)">
+                ${[`Todos`, `Disponible`, `Reservado`, `Alquilado`, `Stock Mínimo`, `Bloqueado`].map(function(s) {
+                  return `<option value="${s}" ${appState.invStatusFilter === s ? `selected` : ``}>${s}</option>`;
+                }).join(``)}
+              </select>
+            </div>
+            <div class="field">
+              <button type="button" class="btn btn-primary btn-compact" onclick="simulateNextQrScan()">
+                <i data-lucide="scan-line" width="16" height="16" aria-hidden="true"></i>
+                Simular Escaneo QR
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <div>
+            <span class="wireframe-annot">[TBL-INV-01] Catálogo Serializado de Equipos</span>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Código / Serial</th>
+                    <th>Equipo &amp; Ubicación</th>
+                    <th>Categoría</th>
+                    <th>Estado</th>
+                    <th style="text-align:right;">Acción QR</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display:grid; gap:var(--space-md);">
+            <div class="panel-box">
+              <span class="wireframe-annot">[CARD-QR-INSPECTOR] Hoja de Vida &amp; Etiqueta QR (RF-20 / RF-36)</span>
+              <div class="mono-label" style="margin-bottom:var(--space-sm);">INSPECTOR QR EN BODEGA</div>
+              <div class="qr-card">
+                <div class="qr-svg-wrap">${generateQrSvg(selectedItem.code)}</div>
+                <div style="display:grid; gap:var(--space-xs);">
+                  <div class="mono-value" style="font-size:0.875rem; font-weight:600;">${escapeHtml(selectedItem.code)}</div>
+                  <div style="font-weight:600; line-height:1.25;">${escapeHtml(selectedItem.name)}</div>
+                  <div>${statusTagHtml(selectedItem.status)}</div>
+                </div>
+              </div>
+              <dl class="spec-kv" style="margin-top:var(--space-md);">
+                <dt>Número de serie</dt><dd class="mono-value">${escapeHtml(selectedItem.serial)}</dd>
+                <dt>Ubicación física</dt><dd>${escapeHtml(selectedItem.location)}</dd>
+                <dt>Dimensiones / Peso</dt><dd>${escapeHtml(selectedItem.dimensions)}</dd>
+                <dt>Tarifa día</dt><dd class="mono-value">${formatCOP(selectedItem.rateDay)}</dd>
+                <dt>Valor reposición</dt><dd class="mono-value">${formatCOP(selectedItem.replacementValue)}</dd>
+                <dt>Observación</dt><dd>${escapeHtml(selectedItem.note)}</dd>
+              </dl>
+            </div>
+
+            <form class="layer" onsubmit="addQuickAsset(event)">
+              <span class="wireframe-annot">[FORM-ALTA-01] Alta Rápida de Equipo + QR (RF-16)</span>
+              <div class="mono-label" style="margin-bottom:var(--space-sm);">REGISTRAR NUEVO EQUIPO EN BODEGA</div>
+              <div style="display:grid; gap:var(--space-sm);">
+                <div class="field">
+                  <label for="new-asset-name">Nombre y marca del equipo</label>
+                  <input id="new-asset-name" class="input-ctrl" type="text" placeholder="Ej. Procesador DBX DriveRack PA2">
+                </div>
+                <div class="split-even">
+                  <div class="field">
+                    <label for="new-asset-cat">Categoría</label>
+                    <select id="new-asset-cat" class="select-ctrl">
+                      <option value="Parlantes">Parlantes</option>
+                      <option value="Consolas">Consolas</option>
+                      <option value="Micrófonos">Micrófonos</option>
+                      <option value="Amplificadores">Amplificadores</option>
+                      <option value="Cableado">Cableado</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="new-asset-serial">Número de serie (RF-18)</label>
+                    <input id="new-asset-serial" class="input-ctrl" type="text" placeholder="Ej. DBX-PA2-9910">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="new-asset-loc">Ubicación (Bodega / Estante)</label>
+                  <input id="new-asset-loc" class="input-ctrl" type="text" placeholder="Ej. Bodega A · Estante E-03">
+                </div>
+                <button type="submit" class="btn btn-primary btn-compact">
+                  <i data-lucide="square-plus" width="16" height="16" aria-hidden="true"></i>
+                  Registrar y Generar QR
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHU02() {
+      const f = appState.resForm;
+      const asset = appState.inventory.find(function(i) { return i.code === f.equipmentCode; }) || appState.inventory[0];
+      const conflict = findReservationConflict(f.equipmentCode, f.startDay, f.endDay);
+      const isWorkshopBlocked = asset.status === `Bloqueado`;
+      const daysCount = Math.max(1, f.endDay - f.startDay + 1);
+      const baseCost = asset.rateDay * daysCount;
+      const techCost = f.includeTech ? 350000 : 0;
+      const transportCost = f.includeTransport ? 280000 : 0;
+      const subtotal = baseCost + techCost + transportCost;
+      const iva = Math.round(subtotal * 0.19);
+      const total = subtotal + iva;
+
+      const daysRange = [10, 11, 12, 13, 14, 15, 16];
+      const matrixAssets = appState.inventory.slice(0, 5);
+      const matrixRows = matrixAssets.map(function(item) {
+        const cells = daysRange.map(function(day) {
+          if (item.status === `Bloqueado`) {
+            return `<div class="tl-cell is-blocked">TALLER</div>`;
+          }
+          const existing = appState.reservations.find(function(r) {
+            return r.equipmentCode === item.code && day >= r.startDay && day <= r.endDay;
+          });
+          const wantsThis = item.code === f.equipmentCode && day >= f.startDay && day <= f.endDay;
+          if (existing && wantsThis) {
+            return `<div class="tl-cell is-conflict">CRUCE</div>`;
+          }
+          if (existing) {
+            return `<div class="tl-cell is-reserved">${escapeHtml(existing.id.slice(-3))}</div>`;
+          }
+          if (wantsThis) {
+            return `<div class="tl-cell is-reserved">SOLIC.</div>`;
+          }
+          return `<div class="tl-cell is-free">LIBRE</div>`;
+        }).join(``);
+
+        return `
+          <div class="tl-row">
+            <div class="tl-asset">
+              <span>${escapeHtml(item.name.slice(0, 26))}…</span>
+              <span class="mono-label">${escapeHtml(item.code)}</span>
+            </div>
+            ${cells}
+          </div>
+        `;
+      }).join(``);
+
+      let alertHtml = `
+        <div class="alert-strip is-success">
+          <i data-lucide="circle-check" width="18" height="18" aria-hidden="true"></i>
+          <div>
+            <p class="alert-title">Disponibilidad Verificada — Sin cruces en el rango ${f.startDay}–${f.endDay} Dic</p>
+            <p class="alert-desc">El equipo ${escapeHtml(asset.name)} se encuentra libre para apartar en bodega (RF-46).</p>
+          </div>
+        </div>
+      `;
+      if (isWorkshopBlocked) {
+        alertHtml = `
+          <div class="alert-strip is-error">
+            <i data-lucide="shield-alert" width="18" height="18" aria-hidden="true"></i>
+            <div>
+              <p class="alert-title">Equipo Bloqueado en Taller Técnico (Regla P13)</p>
+              <p class="alert-desc">${escapeHtml(asset.name)} registra falla pendiente en Taller. No se puede reservar hasta el visto bueno técnico.</p>
+            </div>
+          </div>
+        `;
+      } else if (conflict) {
+        alertHtml = `
+          <div class="alert-strip is-error">
+            <i data-lucide="triangle-alert" width="18" height="18" aria-hidden="true"></i>
+            <div style="display:grid; gap:var(--space-xs); width:100%;">
+              <p class="alert-title">ALERTA DE CONFLICTO DE FECHAS (RF-46): Doble Reserva Impedida</p>
+              <p class="alert-desc">
+                <strong>${escapeHtml(asset.name)}</strong> ya está comprometida del <strong>${conflict.startDay} al ${conflict.endDay} de Dic</strong> en la orden <strong>${escapeHtml(conflict.id)}</strong> (${escapeHtml(conflict.client)} · ${escapeHtml(conflict.event)}).
+              </p>
+              <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-top:var(--space-xs);">
+                <button type="button" class="btn btn-secondary btn-compact" onclick="loadReservationPreset('free')">
+                  <i data-lucide="sparkles" width="15" height="15" aria-hidden="true"></i>
+                  Sugerir Equipo Libre Alternativo (RF-49)
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-sm);">
+          <div>
+            <span class="mono-label">SIMULADOR DE AGENDA &amp; VALIDACIÓN CU12</span>
+            <h3 style="margin:0; font-size:var(--subhead-size); font-weight:600;">Solicitud de Reserva y Verificación de Sobreposición</h3>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+            <button type="button" class="btn btn-secondary btn-compact" onclick="loadReservationPreset('conflict')">
+              Probar Escenario de Conflicto
+            </button>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="loadReservationPreset('free')">
+              Probar Escenario Libre
+            </button>
+          </div>
+        </div>
+
+        ${alertHtml}
+
+        <div class="split-2">
+          <div style="display:grid; gap:var(--space-md);">
+            <div class="panel-box">
+              <span class="wireframe-annot">[MATRIX-CAL-02] Matriz de Disponibilidad Dic 2026 (RF-48 / CU12)</span>
+              <div class="mono-label" style="margin-bottom:var(--space-sm);">OCUPACIÓN POR DÍA (10–16 DICIEMBRE 2026)</div>
+              <div class="timeline-matrix">
+                <div class="tl-row">
+                  <div class="tl-head" style="text-align:left;">Equipo / Código</div>
+                  ${daysRange.map(function(d) { return `<div class="tl-head">${d} Dic</div>`; }).join(``)}
+                </div>
+                ${matrixRows}
+              </div>
+            </div>
+
+            <div class="panel-box">
+              <span class="wireframe-annot">[TBL-RES-02] Reservas Confirmadas Activas</span>
+              <div class="mono-label" style="margin-bottom:var(--space-sm);">COMPROMISOS VIGENTES EN BODEGA</div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Reserva</th>
+                      <th>Cliente / Evento</th>
+                      <th>Equipo</th>
+                      <th>Fechas</th>
+                      <th class="num-col">Anticipo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${appState.reservations.map(function(r) {
+                      const isHit = conflict && conflict.id === r.id;
+                      return `
+                        <tr class="${isHit ? `is-conflict` : ``}">
+                          <td class="mono-value"><strong>${escapeHtml(r.id)}</strong></td>
+                          <td><strong>${escapeHtml(r.client)}</strong><br><span class="helper-text">${escapeHtml(r.event)}</span></td>
+                          <td>${escapeHtml(r.equipmentName)}</td>
+                          <td class="mono-value">${r.startDay}–${r.endDay} Dic</td>
+                          <td class="num-col">${formatCOP(r.deposit)}</td>
+                        </tr>
+                      `;
+                    }).join(``)}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer" style="display:grid; gap:var(--space-md);">
+            <span class="wireframe-annot">[FORM-COT-02] Formulario Reserva &amp; Cotizador Automático (RF-40)</span>
+            <div class="mono-label">NUEVA SOLICITUD DE ALQUILER</div>
+            <div class="field">
+              <label for="res-client">Cliente / Productora (RF-05)</label>
+              <input id="res-client" class="input-ctrl" type="text" value="${escapeHtml(f.client)}" oninput="updateResForm('client', this.value)">
+            </div>
+            <div class="field">
+              <label for="res-event">Nombre del evento</label>
+              <input id="res-event" class="input-ctrl" type="text" value="${escapeHtml(f.event)}" oninput="updateResForm('event', this.value)">
+            </div>
+            <div class="field">
+              <label for="res-equip">Equipo principal solicitado</label>
+              <select id="res-equip" class="select-ctrl ${conflict || isWorkshopBlocked ? `has-error` : ``}" onchange="updateResForm('equipmentCode', this.value)">
+                ${appState.inventory.map(function(item) {
+                  return `<option value="${escapeHtml(item.code)}" ${f.equipmentCode === item.code ? `selected` : ``}>${escapeHtml(item.name)} (${escapeHtml(item.status)})</option>`;
+                }).join(``)}
+              </select>
+            </div>
+            <div class="split-even">
+              <div class="field">
+                <label for="res-start">Día salida (Dic)</label>
+                <select id="res-start" class="select-ctrl" onchange="updateResForm('startDay', this.value)">
+                  ${daysRange.map(function(d) {
+                    return `<option value="${d}" ${f.startDay === d ? `selected` : ``}>${d} de Dic</option>`;
+                  }).join(``)}
+                </select>
+              </div>
+              <div class="field">
+                <label for="res-end">Día retorno (Dic)</label>
+                <select id="res-end" class="select-ctrl" onchange="updateResForm('endDay', this.value)">
+                  ${daysRange.map(function(d) {
+                    return `<option value="${d}" ${f.endDay === d ? `selected` : ``}>${d} de Dic</option>`;
+                  }).join(``)}
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid; gap:var(--space-xs);">
+              <label style="display:flex; align-items:center; gap:var(--space-sm); font-size:0.875rem; cursor:pointer;">
+                <input type="checkbox" ${f.includeTech ? `checked` : ``} onchange="updateResForm('includeTech', this.checked)">
+                Incluir Técnico de Sonido en sitio (+$350.000)
+              </label>
+              <label style="display:flex; align-items:center; gap:var(--space-sm); font-size:0.875rem; cursor:pointer;">
+                <input type="checkbox" ${f.includeTransport ? `checked` : ``} onchange="updateResForm('includeTransport', this.checked)">
+                Incluir Transporte Furgón y Montaje (+$280.000)
+              </label>
+            </div>
+
+            <div class="panel-box">
+              <div class="mono-label" style="margin-bottom:var(--space-xs);">RESUMEN COTIZACIÓN (RF-40)</div>
+              <dl class="spec-kv">
+                <dt>Alquiler (${daysCount} día/s)</dt><dd class="mono-value">${formatCOP(baseCost)}</dd>
+                <dt>Servicios adicionales</dt><dd class="mono-value">${formatCOP(techCost + transportCost)}</dd>
+                <dt>IVA (19%)</dt><dd class="mono-value">${formatCOP(iva)}</dd>
+                <dt><strong>Total Estimado</strong></dt><dd class="mono-value"><strong>${formatCOP(total)}</strong></dd>
+                <dt>Anticipo 50% (RF-50)</dt><dd class="mono-value">${formatCOP(Math.round(total * 0.5))}</dd>
+              </dl>
+            </div>
+
+            <button type="button" class="btn btn-primary" onclick="confirmNewReservation()">
+              <i data-lucide="calendar-check" width="16" height="16" aria-hidden="true"></i>
+              Confirmar Reserva en Bodega
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHU03() {
+      const m = appState.dispatchMeta;
+      const activeItems = appState.dispatchItems.filter(function(d) { return d.physicalState !== `Bloqueado Taller`; });
+      const verifiedCount = activeItems.filter(function(d) { return d.qrVerified; }).length;
+      const allReady = verifiedCount === activeItems.length && appState.signatureStrokes.length > 0;
+
+      return `
+        <div class="layer">
+          <span class="wireframe-annot">[HDR-RUTA-03] Datos del Evento, Transporte y Garantía (RF-52 / RF-58 / RF-59)</span>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+            <div>
+              <span class="mono-label">ORDEN DE SALIDA &amp; HOJA DE RUTA</span>
+              <h3 style="margin:0; font-size:var(--subhead-size); font-weight:600;">${escapeHtml(m.orderId)} · ${escapeHtml(m.event)}</h3>
+            </div>
+            <div>
+              ${m.dispatched
+                ? `<span class="tag tag-green">DESPACHADO · ALQUILADO (RF-57)</span>`
+                : `<span class="tag tag-amber">EN PREPARACIÓN (${verifiedCount}/${activeItems.length} QR OK)</span>`}
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="disp-venue">Lugar de montaje en sitio</label>
+              <input id="disp-venue" class="input-ctrl" type="text" value="${escapeHtml(m.venue)}" oninput="updateDispatchMeta('venue', this.value)">
+            </div>
+            <div class="field">
+              <label for="disp-vehicle">Vehículo asignado (RF-58)</label>
+              <input id="disp-vehicle" class="input-ctrl" type="text" value="${escapeHtml(m.vehicle)}" oninput="updateDispatchMeta('vehicle', this.value)">
+            </div>
+            <div class="field">
+              <label for="disp-tech">Técnico responsable (CU11)</label>
+              <input id="disp-tech" class="input-ctrl" type="text" value="${escapeHtml(m.technician)}" oninput="updateDispatchMeta('technician', this.value)">
+            </div>
+            <div class="field">
+              <label for="disp-deposit">Depósito en garantía (RF-59)</label>
+              <input id="disp-deposit" class="input-ctrl mono-value" type="text" value="${formatCOP(m.deposit)}" readonly>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <div>
+            <span class="wireframe-annot">[CHK-SALIDA-03] Checklist Serializado de Despacho (RF-53 / RF-54)</span>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Equipo / Serial</th>
+                    <th>Cant.</th>
+                    <th>Estado físico previo</th>
+                    <th style="text-align:right;">Escáner QR</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${appState.dispatchItems.map(function(item) {
+                    const isBlocked = item.physicalState === `Bloqueado Taller`;
+                    return `
+                      <tr class="${isBlocked ? `is-conflict` : ``}">
+                        <td>
+                          <strong>${escapeHtml(item.name)}</strong><br>
+                          <span class="mono-label">${escapeHtml(item.code)} · ${escapeHtml(item.serial)}</span>
+                        </td>
+                        <td class="mono-value">${escapeHtml(item.qty)}</td>
+                        <td>
+                          ${isBlocked
+                            ? `<span class="tag tag-red">Bloqueado en Taller</span>`
+                            : `<select class="select-ctrl" aria-label="Estado físico de ${escapeHtml(item.name)}" onchange="updateDispatchPhysicalState('${escapeHtml(item.code)}', this.value)">
+                                <option value="Óptimo" ${item.physicalState === `Óptimo` ? `selected` : ``}>Óptimo</option>
+                                <option value="Desgaste leve" ${item.physicalState === `Desgaste leve` ? `selected` : ``}>Desgaste leve</option>
+                              </select>`}
+                        </td>
+                        <td style="text-align:right;">
+                          ${isBlocked
+                            ? `<button type="button" class="btn btn-ghost btn-compact" onclick="selectScreen('HU04')">Ver en Taller</button>`
+                            : `<button type="button" class="btn ${item.qrVerified ? `btn-success` : `btn-secondary`} btn-compact" onclick="toggleDispatchQr('${escapeHtml(item.code)}')">
+                                <i data-lucide="${item.qrVerified ? `check` : `qr-code`}" width="15" height="15" aria-hidden="true"></i>
+                                ${item.qrVerified ? `Verificado` : `Validar QR`}
+                              </button>`}
+                        </td>
+                      </tr>
+                    `;
+                  }).join(``)}
+                </tbody>
+              </table>
+            </div>
+            <p class="helper-text" style="margin-top:var(--space-xs);">
+              Nota: Los equipos bloqueados en HU04 quedan automáticamente excluidos del despacho hasta visto bueno técnico (Regla P13).
+            </p>
+          </div>
+
+          <div class="panel-box" style="display:grid; gap:var(--space-sm);">
+            <span class="wireframe-annot">[SIG-ACTA-03] Acta Digital &amp; Firma Cliente en Escenario (RF-56)</span>
+            <div class="mono-label">VALIDACIÓN DE ENTREGA CON FIRMA DIGITAL</div>
+            <div class="field">
+              <label for="sig-name">Nombre del firmante (Cliente / Resp. Logístico)</label>
+              <input id="sig-name" class="input-ctrl" type="text" value="${escapeHtml(m.signerName)}" oninput="updateDispatchMeta('signerName', this.value)">
+            </div>
+            <div class="field">
+              <label for="sig-id">Documento de identidad (C.C. / NIT)</label>
+              <input id="sig-id" class="input-ctrl mono-value" type="text" value="${escapeHtml(m.signerId)}" oninput="updateDispatchMeta('signerId', this.value)">
+            </div>
+
+            <div>
+              <span class="mono-label" style="display:block; margin-bottom:var(--space-xs);">TRAZAR FIRMA (MOUSE O TÁCTIL)</span>
+              <div class="sig-pad-wrap">
+                <canvas id="sig-canvas" class="sig-canvas"></canvas>
+                <div class="sig-baseline"></div>
+                <span class="sig-hint">Firma del responsable que recibe en escenario · ${appState.signatureStrokes.length} trazo(s)</span>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+              <button type="button" class="btn btn-secondary btn-compact" onclick="drawSampleSignature()">
+                Simular Firma
+              </button>
+              <button type="button" class="btn btn-ghost btn-compact" onclick="clearSignature()">
+                Limpiar Firma
+              </button>
+            </div>
+
+            <button type="button" class="btn ${allReady ? `btn-primary` : `btn-secondary`}" onclick="confirmDispatchOrder()">
+              <i data-lucide="file-check" width="16" height="16" aria-hidden="true"></i>
+              Confirmar Despacho y Emitir Acta
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHU04() {
+      const selectedTk = appState.workshopTickets.find(function(t) { return t.ticketId === appState.selectedTicketId; }) || appState.workshopTickets[0];
+      const testsPassed = selectedTk.soundTest && selectedTk.electricalTest && selectedTk.physicalInspection;
+
+      return `
+        <div class="alert-strip ${selectedTk.blocked ? `is-error` : `is-success`}">
+          <i data-lucide="${selectedTk.blocked ? `lock` : `unlock`}" width="18" height="18" aria-hidden="true"></i>
+          <div>
+            <p class="alert-title">
+              Regla de Negocio P13: ${selectedTk.blocked ? `Bloqueo Obligatorio de Despacho Activo` : `Equipo Habilitado con Visto Bueno Técnico`}
+            </p>
+            <p class="alert-desc">
+              Reemplaza la marcación informal con cinta adhesiva en bodega: todo equipo averiado queda bloqueado automáticamente para reservas (HU02) y despachos (HU03) hasta completar las 3 pruebas de taller (RF-64 / CU17).
+            </p>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <div style="display:grid; gap:var(--space-md);">
+            <span class="wireframe-annot">[LIST-OT-04] Cola de Ingresos desde Retorno / Check-in (RF-61 / RF-62)</span>
+            <div class="panel-box" style="padding:0;">
+              <div style="padding:var(--space-sm) var(--space-md); border-bottom:var(--rule); background-color:var(--surface-container-high);">
+                <span class="mono-label">ÓRDENES DE TALLER Y NOVEDADES DE RETORNO</span>
+              </div>
+              <div>
+                ${appState.workshopTickets.map(function(tk) {
+                  const isSel = tk.ticketId === selectedTk.ticketId;
+                  return `
+                    <div style="padding:var(--space-md); border-bottom:var(--rule); cursor:pointer; background-color:${isSel ? `var(--primary-container)` : `var(--background)`};" onclick="selectWorkshopTicket('${escapeHtml(tk.ticketId)}')">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-xs);">
+                        <span class="mono-value" style="font-weight:600;">${escapeHtml(tk.ticketId)} · ${escapeHtml(tk.code)}</span>
+                        ${tk.blocked ? `<span class="tag tag-red">BLOQUEADO</span>` : `<span class="tag tag-green">LIBERADO / OK</span>`}
+                      </div>
+                      <div style="font-weight:600;">${escapeHtml(tk.equipment)}</div>
+                      <div class="helper-text">${escapeHtml(tk.failureType)}</div>
+                      <div class="helper-text" style="margin-top:var(--space-xs);">Origen: ${escapeHtml(tk.originEvent)}</div>
+                    </div>
+                  `;
+                }).join(``)}
+              </div>
+            </div>
+
+            <div class="layer">
+              <span class="wireframe-annot">[CARD-PENALTY-04] Liquidación de Faltantes / Daños (CU27 / RF-63)</span>
+              <div class="mono-label" style="margin-bottom:var(--space-xs);">IMPACTO FINANCIERO Y RETROALIMENTACIÓN TGS</div>
+              <dl class="spec-kv">
+                <dt>Costo reparación / reposición</dt>
+                <dd class="mono-value" id="wk-cost-display">${formatCOP(selectedTk.repairCost)}</dd>
+                <dt>Acción sobre cliente (Feedback)</dt>
+                <dd>${selectedTk.blocked ? `Acta de daño vinculada · Garantía retenida` : `Novedad cerrada y liquidada en factura`}</dd>
+              </dl>
+            </div>
+          </div>
+
+          <div class="panel-box" style="display:grid; gap:var(--space-md);">
+            <span class="wireframe-annot">[FORM-DIAG-04] Diagnóstico Técnico y Visto Bueno (CU18 / RF-64 / RF-66)</span>
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); border-bottom:var(--rule); padding-bottom:var(--space-sm);">
+              <div>
+                <div class="mono-label">EXPEDIENTE TÉCNICO ${escapeHtml(selectedTk.ticketId)}</div>
+                <h3 style="margin:0; font-size:var(--subhead-size); font-weight:600;">${escapeHtml(selectedTk.equipment)}</h3>
+              </div>
+              ${selectedTk.blocked ? `<span class="tag tag-red">NO APTO PARA SALIDA</span>` : `<span class="tag tag-green">APROBADO BODEGA</span>`}
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="wk-tech">Técnico asignado</label>
+                <select id="wk-tech" class="select-ctrl" onchange="updateWorkshopField('technician', this.value)">
+                  ${[`Jonathan Cifuente Rodríguez`, `Brayan Camilo Salazar Rativa`, `Hector Leonardo Campos Pedraza`].map(function(t) {
+                    return `<option value="${t}" ${selectedTk.technician === t ? `selected` : ``}>${t}</option>`;
+                  }).join(``)}
+                </select>
+              </div>
+              <div class="field">
+                <label for="wk-cost">Costo estimado reparación (COP)</label>
+                <input id="wk-cost" class="input-ctrl mono-value" type="number" min="0" step="50000" value="${selectedTk.repairCost}" oninput="updateWorkshopField('repairCost', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="wk-notes">Informe técnico de falla e insumos (RF-66)</label>
+              <textarea id="wk-notes" class="textarea-ctrl" oninput="updateWorkshopField('notes', this.value)">${escapeHtml(selectedTk.notes)}</textarea>
+            </div>
+
+            <div class="layer" style="display:grid; gap:var(--space-xs);">
+              <div class="mono-label">PROTOCOLO OBLIGATORIO ANTES DE DESPACHO (P12 / P13)</div>
+              <label style="display:flex; align-items:center; gap:var(--space-sm); font-size:0.875rem; cursor:pointer;">
+                <input type="checkbox" ${selectedTk.soundTest ? `checked` : ``} onchange="toggleWorkshopCheck('soundTest')">
+                1. Prueba de sonido y respuesta en frecuencia aprobada
+              </label>
+              <label style="display:flex; align-items:center; gap:var(--space-sm); font-size:0.875rem; cursor:pointer;">
+                <input type="checkbox" ${selectedTk.electricalTest ? `checked` : ``} onchange="toggleWorkshopCheck('electricalTest')">
+                2. Verificación eléctrica, puesta a tierra e impedancia aprobada
+              </label>
+              <label style="display:flex; align-items:center; gap:var(--space-sm); font-size:0.875rem; cursor:pointer;">
+                <input type="checkbox" ${selectedTk.physicalInspection ? `checked` : ``} onchange="toggleWorkshopCheck('physicalInspection')">
+                3. Inspección física de gabinete, conectores y herrajes aprobada
+              </label>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+              <button type="button" class="btn btn-danger" onclick="setTicketBlockState(true)">
+                <i data-lucide="shield-ban" width="16" height="16" aria-hidden="true"></i>
+                Mantener Bloqueo de Despacho
+              </button>
+              <button type="button" class="btn ${testsPassed ? `btn-success` : `btn-secondary`}" onclick="setTicketBlockState(false)">
+                <i data-lucide="check-check" width="16" height="16" aria-hidden="true"></i>
+                Aprobar Visto Bueno y Liberar
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MASTER RENDERER
+    // =========================================================================
+    function renderScreenContent() {
+      const container = document.getElementById(`screen-content`);
+      const frame = document.getElementById(`app-frame`);
+      const urlEl = document.getElementById(`browser-url`);
+      const crumbEl = document.getElementById(`app-module-crumb`);
+      const roleEl = document.getElementById(`app-active-role`);
+      const lockEl = document.getElementById(`app-lock-counter`);
+      if (!container || !frame) return;
+
+      if (appState.visualMode === `wireframe`) {
+        frame.classList.add(`is-wireframe`);
+      } else {
+        frame.classList.remove(`is-wireframe`);
+      }
+
+      const blockedCount = countBlockedAssets();
+      if (lockEl) {
+        lockEl.textContent = blockedCount === 1 ? `1 equipo bloqueado` : `${blockedCount} equipos bloqueados`;
+      }
+
+      let bodyHtml = ``;
+      if (appState.activeScreen === `HU01`) {
+        if (urlEl) urlEl.textContent = `app.circuitonaranja.local / bodega / escaneo-qr`;
+        if (crumbEl) crumbEl.textContent = `Módulo 01 / Escaneo QR e Inventario en Bodega`;
+        if (roleEl) roleEl.textContent = `Operador: Bodeguero (Bodega Central)`;
+        bodyHtml = renderHU01();
+      } else if (appState.activeScreen === `HU02`) {
+        if (urlEl) urlEl.textContent = `app.circuitonaranja.local / comercial / reservas-agenda`;
+        if (crumbEl) crumbEl.textContent = `Módulo 02 / Reservas y Validación de Conflictos`;
+        if (roleEl) roleEl.textContent = `Operador: Administrador Comercial`;
+        bodyHtml = renderHU02();
+      } else if (appState.activeScreen === `HU03`) {
+        if (urlEl) urlEl.textContent = `app.circuitonaranja.local / logistica / despacho-hoja-ruta`;
+        if (crumbEl) crumbEl.textContent = `Módulo 03 / Despacho, Hoja de Ruta y Firma Digital`;
+        if (roleEl) roleEl.textContent = `Operador: Bodeguero & Responsable Logístico`;
+        bodyHtml = renderHU03();
+      } else {
+        if (urlEl) urlEl.textContent = `app.circuitonaranja.local / taller / diagnostico-bloqueo`;
+        if (crumbEl) crumbEl.textContent = `Módulo 04 / Taller Técnico y Control de Averías`;
+        if (roleEl) roleEl.textContent = `Operador: Técnico de Taller`;
+        bodyHtml = renderHU04();
+      }
+
+      const feedbackBanner = inlineMessage ? `
+        <div class="alert-strip ${inlineMessageType === `error` ? `is-error` : (inlineMessageType === `success` ? `is-success` : ``)}" role="status">
+          <i data-lucide="info" width="16" height="16" aria-hidden="true"></i>
+          <p class="alert-desc" style="color:var(--on-surface); font-weight:500;">${escapeHtml(inlineMessage)}</p>
+        </div>
+      ` : ``;
+
+      container.innerHTML = feedbackBanner + bodyHtml;
+
+      if (appState.activeScreen === `HU03`) {
+        setupSignatureCanvas();
+      }
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderSpecSidebar() {
+      const guide = SPEC_GUIDE[appState.activeScreen];
+      if (!guide) return;
+
+      const titleEl = document.getElementById(`spec-title`);
+      const metaEl = document.getElementById(`spec-meta`);
+      const critEl = document.getElementById(`spec-criteria`);
+      const testEl = document.getElementById(`spec-testcase`);
+      const figmaEl = document.getElementById(`spec-figma`);
+
+      if (titleEl) titleEl.textContent = guide.title;
+      if (metaEl) {
+        metaEl.innerHTML = guide.meta.map(function(row) {
+          return `<dt>${escapeHtml(row[0])}</dt><dd>${escapeHtml(row[1])}</dd>`;
+        }).join(``);
+      }
+      if (critEl) {
+        critEl.innerHTML = guide.criteria.map(function(c) {
+          return `<li>${escapeHtml(c)}</li>`;
+        }).join(``);
+      }
+      if (testEl) {
+        const passed = Boolean(appState.verifiedTests[appState.activeScreen]);
+        testEl.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-xs);">
+            <span class="mono-value" style="font-weight:600;">${escapeHtml(guide.testCaseId)}</span>
+            ${passed ? `<span class="tag tag-green">PROBADO EN UI</span>` : `<span class="tag tag-gray">PENDIENTE</span>`}
+          </div>
+          <div style="font-weight:600; font-size:0.875rem; margin-bottom:var(--space-xs);">${escapeHtml(guide.testCaseTitle)}</div>
+          <p class="helper-text" style="margin-bottom:var(--space-xs);"><strong>Precondición:</strong> ${escapeHtml(guide.testPre)}</p>
+          <p class="helper-text" style="margin-bottom:var(--space-xs);"><strong>Acción:</strong> ${escapeHtml(guide.testSteps)}</p>
+          <p class="helper-text"><strong>Resultado esperado:</strong> ${escapeHtml(guide.testExpected)}</p>
+        `;
+      }
+      if (figmaEl) {
+        figmaEl.innerHTML = guide.figma.map(function(f) {
+          return `<li>${escapeHtml(f)}</li>`;
+        }).join(``);
+      }
+    }
+
+    function renderNavigationState() {
+      [`HU01`, `HU02`, `HU03`, `HU04`].forEach(function(key) {
+        const tab = document.getElementById(`tab-${key}`);
+        if (tab) {
+          tab.classList.toggle(`is-active`, appState.activeScreen === key);
+        }
+      });
+
+      const uiBtn = document.getElementById(`btn-mode-ui`);
+      const wfBtn = document.getElementById(`btn-mode-wireframe`);
+      if (uiBtn) uiBtn.classList.toggle(`is-selected`, appState.visualMode === `ui`);
+      if (wfBtn) wfBtn.classList.toggle(`is-selected`, appState.visualMode === `wireframe`);
+    }
+
+    function renderAll() {
+      syncWorkshopLocksToInventoryAndDispatch();
+      renderNavigationState();
+      renderScreenContent();
+      renderSpecSidebar();
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    async function initApp() {
+      await loadAppState();
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
